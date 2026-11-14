@@ -191,6 +191,13 @@ Guías de referencia: [Persistencia y consultas](../arquitectura/persistencia-y-
 
 ### API y seguridad
 
+- [ ] Las comprobaciones que solo requieren existencia usan `AnyAsync` mediante
+  `ExistsAsync` o un QueryService autorizado, sin cargar entidades ni duplicar
+  consultas previas a una carga necesaria; conservan alcance, permisos y errores.
+
+- [ ] Los campos HTML cumplen la [política de sanitización](../seguridad/sanitizacion-html.md): lista permitida explícita, Options validadas, saneamiento antes de persistir y pruebas del adaptador real.
+- [ ] No hay limpieza global de strings ni fallback al HTML original; se mantiene el renderizado seguro y no se expone contenido recibido en errores o logs.
+
 Guías de referencia: [API HTTP y OpenAPI](../arquitectura/api-http.md) · [Manejo de errores HTTP](../arquitectura/errores-http.md) · [Autenticación y autorización](../seguridad/autenticacion-autorizacion.md) · [Seguridad mínima y multiempresa](../seguridad/seguridad-y-multiempresa.md) · [Mensajes públicos de errores](../seguridad/mensajes-publicos.md).
 
 - [ ] Los endpoints están organizados en módulos Carter por funcionalidad.
@@ -233,6 +240,12 @@ Guías de referencia: [API HTTP y OpenAPI](../arquitectura/api-http.md) · [Mane
   un administrador autorizado puede seleccionar empresa con X-Empresa-Id.
 - [ ] Un recurso de otro tenant devuelve 404 sin revelar su existencia y los
   errores de contexto incluyen un code obligatorio.
+- [ ] Cada acceso por ID autoriza la acción sobre el recurso, no solo el rol o
+  tenant; los recursos de otro usuario del mismo tenant también están protegidos.
+- [ ] Las consultas y mutaciones autorizadas no caen en GetById sin filtros;
+  relaciones, descargas y lotes verifican sus propios objetos y ámbito.
+- [ ] Las pruebas IDOR/BOLA comprueban el rechazo y la ausencia de cambios o
+  efectos no autorizados, incluidos cruces de usuario, tenant y cambios de titularidad.
 - [ ] Los secretos no están versionados.
 - [ ] CORS y HTTPS están configurados.
 - [ ] Autenticación y autorización tienen pruebas, si aplican.

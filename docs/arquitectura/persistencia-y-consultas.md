@@ -30,7 +30,7 @@ una carpeta paralela de servicios de lectura.
 
 | Componente | Responsabilidad |
 | --- | --- |
-| `IRepository<TEntity>` | Obtener por ID con seguimiento, agregar, agregar lotes y marcar para borrado. |
+| `IRepository<TEntity>` | Comprobar existencia por ID, obtener por ID con seguimiento, agregar, agregar lotes y marcar para borrado. |
 | `EfRepository<TEntity>` | Implementar exclusivamente esas operaciones mediante EF Core. |
 | `I[Feature]QueryService` | Definir búsquedas, verificaciones, agregados y proyecciones específicas. |
 | `Ef[Feature]QueryService` | Ejecutar y materializar esas consultas en Infrastructure. |
@@ -89,6 +89,9 @@ namespace [NombreProyecto].Application.Abstractions.Repositories;
 
 public interface IRepository<TEntity> where TEntity : Entidad
 {
+    /// <summary>Comprueba existencia dentro de los filtros globales vigentes.</summary>
+    Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken);
+
     /// <summary>Obtiene una entidad con seguimiento; null si no existe.</summary>
     Task<TEntity?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
 
@@ -138,6 +141,11 @@ namespace [NombreProyecto].Infrastructure.Persistence.Repositories;
 public sealed class EfRepository<TEntity>(AppDbContext context)
     : IRepository<TEntity> where TEntity : Entidad
 {
+    public Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken) =>
+        context.Set<TEntity>()
+            .AsNoTracking()
+            .AnyAsync(entity => entity.Id == id, cancellationToken);
+
     public Task<TEntity?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
         context.Set<TEntity>()
             .AsTracking()
@@ -168,6 +176,93 @@ Reglas obligatorias:
   a `QueryServices`, no al repositorio genérico.
 - Repositorio, consultas y Unit of Work comparten el mismo `AppDbContext` scoped.
   No se ejecutan operaciones paralelas sobre esa misma instancia.
+
+<a id="tema-comprobacion-de-existencia"></a>
+
+#### Comprobación de existencia de registros
+
+Usar `ExistsAsync` cuando el caso de uso únicamente necesita comprobar si existe
+un registro por ID. Usar `GetByIdAsync` cuando se necesitan sus propiedades,
+modificarlo o ejecutar métodos de dominio. No cargar una entidad para recuperar
+solamente el mismo ID recibido en la solicitud.
+
+Reglas obligatorias:
+
+- Implementar la comprobación con `AnyAsync` y propagar `CancellationToken`.
+  No usar `CountAsync`, `ToListAsync`, `FirstOrDefaultAsync` ni `FindAsync`
+  únicamente para comprobar existencia.
+- `AnyAsync` devuelve un escalar y no materializa entidades. `AsNoTracking`
+  hace explícita la intención de lectura, aunque el resultado booleano no
+  incorpora entidades al ChangeTracker por sí mismo.
+- Mantener el repositorio completamente genérico, sin condiciones por tipo
+  concreto, relaciones cargadas implícitamente ni predicados de negocio.
+- Conservar los filtros globales de alcance, tenant y borrado lógico aplicables.
+  No usar `IgnoreQueryFilters` para estas comprobaciones.
+- Un filtro de tenant no autoriza todas las acciones sobre todos sus recursos.
+  Si la autorización exige propietario, relaciones, rol o permisos por acción
+  no cubiertos por filtros globales, implementar la comprobación específica
+  con `AnyAsync` en el QueryService correspondiente. No reemplazar una consulta
+  autorizada por `repository.ExistsAsync(id)` perdiendo sus predicados. Aplicar
+  [prevención de IDOR/BOLA](../seguridad/idor-autorizacion-recursos.md).
+- Conservar los mensajes y códigos aprobados del caso de uso y su tratamiento
+  de recursos inexistentes o no autorizados, sin revelar existencia ajena.
+- No consultar existencia antes de `GetByIdAsync` si después se cargará la misma
+  entidad: cargar una vez y comprobar el resultado autorizado.
+- La consulta comprueba el estado visible en la base de datos; no incorpora por
+  sí sola altas o cambios todavía no guardados del ChangeTracker.
+- El resultado no garantiza que el registro continúe existiendo ni que los
+  permisos se mantengan durante una operación posterior. No sustituye claves
+  foráneas, restricciones únicas, control de concurrencia ni autorización de
+  las consultas y modificaciones posteriores.
+
+Ejemplo de reemplazo: `repository` y `consultas` son dependencias inyectadas;
+el ejemplo supone que los filtros vigentes cubren el alcance requerido y que
+`ListarAsync` aplica también su propia autorización. El código y mensaje de
+error ilustran los ya definidos por el caso de uso; no añaden una clasificación
+HTTP ni una excepción a la política de mensajes públicos.
+
+Antes:
+
+```csharp
+var entidad = await repository.GetByIdAsync(id, cancellationToken);
+if (entidad is null)
+    throw new DomainException("El registro no existe.", "NO_EXISTE");
+
+return await consultas.ListarAsync(entidad.Id, cancellationToken);
+```
+
+Después:
+
+```csharp
+if (!await repository.ExistsAsync(id, cancellationToken))
+    throw new DomainException("El registro no existe.", "NO_EXISTE");
+
+return await consultas.ListarAsync(id, cancellationToken);
+```
+
+Procedimiento de revisión:
+
+1. Localizar las llamadas a `GetByIdAsync` y revisar todos los usos del resultado.
+2. Identificar las que solo comprueban `null` o reutilizan el ID de entrada.
+3. Verificar los predicados de autorización antes de reemplazarlas; usar un
+   QueryService específico cuando el repositorio no cubra esos permisos.
+4. Reemplazar únicamente los casos elegibles; conservar cargas necesarias
+   para reglas de dominio y operaciones que necesitan la entidad.
+5. Compilar y ejecutar pruebas relevantes. Informar cuántas llamadas se
+   revisaron y reemplazaron, y por qué se conservaron las restantes.
+
+Validación contra el proveedor relacional del proyecto:
+
+- `true` para un registro existente dentro del alcance autorizado;
+- `false` para uno inexistente, fuera del tenant o excluido por borrado lógico;
+- rechazo de recursos sin permiso por acción o propietario mediante el
+  QueryService autorizado, también dentro del mismo tenant;
+- ausencia de nuevas entidades en el ChangeTracker y de cargas de relaciones;
+- propagación del token de cancelación y conservación de errores públicos;
+- ejecución de una comprobación escalar sin materializar filas completas.
+
+Referencias oficiales: [seguimiento y resultados escalares](https://learn.microsoft.com/en-us/ef/core/querying/tracking)
+y [filtros globales de consulta](https://learn.microsoft.com/en-us/ef/core/querying/filters).
 
 <a id="tema-registro-del-generico-abierto-y-de-las-consultas"></a>
 

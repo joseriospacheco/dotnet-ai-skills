@@ -46,6 +46,7 @@ Términos normativos:
 | Entity Framework Core | 10 | ORM, consultas, transacciones y migraciones. |
 | FluentValidation | Versión aprobada | Validación de contratos y mensajes. |
 | Mapster | Versión aprobada | Mapeo y proyección de DTO. |
+| HtmlSanitizer | Versión aprobada; ejemplo 11.0.26 | Solo si se admite HTML enriquecido; adaptador en Infrastructure según [sanitización](seguridad/sanitizacion-html.md). |
 | Mapster.DependencyInjection | Versión compatible | Integración de Mapster con DI. |
 | Mapster.EFCore | Versión compatible | Proyección de `IQueryable` a DTO. |
 | Mediator.Abstractions | 3.x | Comandos, consultas, notificaciones y handlers. |

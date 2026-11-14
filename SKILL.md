@@ -46,11 +46,22 @@ resolver una tarea pequeña.
 | Añadir pruebas, configurar CI o revisar cumplimiento | [Pruebas](docs/calidad/pruebas.md), [CI](docs/calidad/integracion-continua.md) y los apartados relevantes de [aceptación](docs/calidad/lista-aceptacion.md). |
 | Actualizar dependencias o cambiar de versión de .NET | [Adopción](docs/adopcion-del-proyecto.md), [fundamentos](docs/arquitectura/fundamentos.md) y [composición](docs/arquitectura/composicion-y-dependencias.md); comprobar `TargetFramework` y versiones centrales. |
 | Cambiar autenticación, sesión o aislamiento | [Autenticación](docs/seguridad/autenticacion-autorizacion.md), [seguridad y multiempresa](docs/seguridad/seguridad-y-multiempresa.md), [mensajes públicos](docs/seguridad/mensajes-publicos.md) y [respuestas](docs/arquitectura/respuestas-api.md). |
+| Acceder o modificar recursos por ID, relaciones o lotes | [Prevención de IDOR/BOLA](docs/seguridad/idor-autorizacion-recursos.md) y [seguridad y multiempresa](docs/seguridad/seguridad-y-multiempresa.md); comprobar permisos por acción y recurso, también dentro del mismo tenant. |
 | Cambiar OpenAPI o contratos HTTP | [API HTTP](docs/arquitectura/api-http.md), [respuestas](docs/arquitectura/respuestas-api.md), [errores](docs/arquitectura/errores-http.md) y [mapeo](docs/arquitectura/contratos-y-mapeo.md). |
 | Revisar rendimiento o consultas | [Persistencia](docs/arquitectura/persistencia-y-consultas.md), [observabilidad](docs/operacion/observabilidad.md) y [pruebas](docs/calidad/pruebas.md). |
 | Cambiar CI, despliegue o telemetría | [CI](docs/calidad/integracion-continua.md), [observabilidad](docs/operacion/observabilidad.md), [configuración](docs/operacion/configuracion.md) y [migraciones](docs/operacion/migraciones-inicializacion.md). |
 
 ## Flujo de trabajo y entrega
+
+Al revisar cargas que solo comprueban existencia, aplicar
+[ExistsAsync con EF Core](docs/arquitectura/persistencia-y-consultas.md#tema-comprobacion-de-existencia).
+Conservar los predicados de autorización; no sustituir consultas autorizadas por
+una comprobación genérica que solo filtre por ID.
+
+Para recibir, guardar o renderizar HTML de usuarios, consultar
+[sanitización de HTML](docs/seguridad/sanitizacion-html.md). Aplicar solo a campos
+declarados como HTML, mediante la abstracción de Application y el adaptador de
+Infrastructure; no introducir limpieza global de strings.
 
 1. **Descubrir:** lee instrucciones locales, identifica `TargetFramework`, SDK,
    paquetes, proveedor de datos y archivos afectados.

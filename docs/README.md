@@ -58,10 +58,13 @@ Actualizar una regla en su guía propietaria y enlazarla desde las demás. La li
 
 ## Seguridad
 
+Para campos de HTML enriquecido, aplicar [Sanitización con HtmlSanitizer](seguridad/sanitizacion-html.md): perfil permitido, Options, adaptador y pruebas.
+
 | Guía | Contenido |
 | --- | --- |
 | [Autenticación y autorización](seguridad/autenticacion-autorizacion.md) | Define cookies para Angular Web, JWT para móvil, antiforgery y políticas comunes. |
 | [Seguridad mínima y multiempresa](seguridad/seguridad-y-multiempresa.md) | Define controles transversales y aislamiento por tenant. |
+| [Prevención de IDOR/BOLA](seguridad/idor-autorizacion-recursos.md) | Define autorización por recurso y ejemplos genéricos de lectura y baja con permisos de propietario y tenant. |
 | [Mensajes públicos de errores](seguridad/mensajes-publicos.md) | Define el catálogo seguro de errores y su separación de los mensajes de diagnóstico. |
 
 ## Operación

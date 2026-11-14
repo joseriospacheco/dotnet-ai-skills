@@ -4,6 +4,11 @@
 
 Define controles transversales y aislamiento por tenant.
 
+El aislamiento por tenant se complementa con
+[autorización por recurso contra IDOR/BOLA](idor-autorizacion-recursos.md),
+también entre usuarios de una misma empresa. La guía incluye un ejemplo
+genérico de consulta y baja autorizadas con CQRS y EF Core.
+
 <a id="s19"></a>
 
 ## Multiempresa opcional
@@ -53,6 +58,11 @@ con código obligatorio y traceId, no respuestas parciales sin code.
 <a id="s26"></a>
 
 ## Seguridad mínima
+
+Los campos que admiten HTML de usuarios deben cumplir la
+[especificación de sanitización con HtmlSanitizer](sanitizacion-html.md),
+con lista permitida explícita en el servidor antes de persistir y renderizado
+en el contexto adecuado. No aplicar sanitización HTML global a todos los textos.
 
 - HTTPS obligatorio.
 - CORS restringido a orígenes conocidos.

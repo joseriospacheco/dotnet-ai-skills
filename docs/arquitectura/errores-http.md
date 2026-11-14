@@ -83,6 +83,10 @@ public sealed class GlobalExceptionHandler(
                 (bad.StatusCode,
                  "HTTP_REQUEST_REJECTED", "La solicitud no es válida.",
                  LogLevel.Warning),
+            HtmlContentValidationException =>
+                (StatusCodes.Status400BadRequest,
+                 "HTML_CONTENT_INVALID", "El contenido HTML no cumple los límites permitidos.",
+                 LogLevel.Warning),
             NotFoundException =>
                 (StatusCodes.Status404NotFound,
                  "RESOURCE_NOT_FOUND", "El recurso no fue encontrado.",
@@ -125,6 +129,10 @@ errores 500 y producir el mismo formato de respuesta para toda la API. Cuando
 recibe una `DomainException`, expone el código público aprobado en el campo
 `code` y el mensaje resuelto por el catálogo. Un código
 desconocido utiliza el fallback público, nunca el mensaje de la excepción.
+
+El tipo `HtmlContentValidationException` y su namespace de Application se definen
+en [sanitización de HTML](../seguridad/sanitizacion-html.md). Importarlo cuando
+se habilite ese servicio; el mensaje HTTP permanece fijo y aprobado.
 
 Mapa recomendado:
 

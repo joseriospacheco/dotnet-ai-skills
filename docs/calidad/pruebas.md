@@ -23,6 +23,8 @@ Define cobertura por capa y escenarios de inicialización de base de datos.
 
 ### Application
 
+- campos HTML: sanitización antes de crear o modificar mediante Domain, autorización previa y ausencia de guardado ante errores; conservar campos opcionales y texto plano;
+
 - validators;
 - handlers;
 - behaviors;
@@ -35,6 +37,13 @@ Define cobertura por capa y escenarios de inicialización de base de datos.
 <a id="tema-infrastructure"></a>
 
 ### Infrastructure
+
+- `ExistsAsync`: registros existentes, inexistentes y fuera del alcance,
+  filtros globales vigentes, ausencia de materialización y nuevas entradas en
+  ChangeTracker; comprobar permisos adicionales en QueryServices según
+  [la regla de existencia](../arquitectura/persistencia-y-consultas.md#tema-comprobacion-de-existencia);
+
+- adaptador real de [HtmlSanitizer](../seguridad/sanitizacion-html.md): DOM permitido, eliminación de atributos y contenido activo, límites, Options inválidas, regresión y concurrencia;
 
 - configuraciones EF Core;
 - materialización de jerarquías con los constructores no públicos y la
@@ -60,6 +69,9 @@ Define cobertura por capa y escenarios de inicialización de base de datos.
 ### API
 
 - autenticación y autorización;
+- IDOR/BOLA: usuarios del mismo tenant y de tenants distintos, manipulación de
+  IDs y relaciones, lotes y acciones por recurso; verificar rechazo sin lecturas,
+  cambios ni efectos no autorizados según [la guía IDOR](../seguridad/idor-autorizacion-recursos.md);
 - descubrimiento y mapeo de módulos Carter;
 - contratos HTTP;
 - mapeos Request a mensajes CQRS y Results a Responses usando el `IMapper`
