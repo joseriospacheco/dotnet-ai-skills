@@ -23,14 +23,74 @@ instalación que Claude Code.
 
 ## 2. Crear un proyecto nuevo
 
-Abre Codex, Claude Code u OpenCode en la carpeta donde quieres trabajar. Invoca
-la skill y describe el nombre y destino del proyecto:
+Abre Codex, Claude Code u OpenCode en la carpeta donde quieres trabajar. En una
+sola solicitud puedes especificar nombre, ruta, motor de base de datos y versión
+mayor del motor. Si omites datos, el agente te presentará un menú conversacional
+para completar solo los faltantes y esperará tu respuesta antes de crear archivos.
+
+Motores que puedes indicar, junto con su versión:
+
+- SQL Server;
+- PostgreSQL;
+- MySQL o MariaDB;
+- SQLite;
+- otro proveedor (indica cuál).
+
+El agente presenta una selección numerada del motor y te pide la versión mayor
+correspondiente. Por ejemplo:
 
 ```text
-Usa dotnet-ai-skills para crear una solución API llamada Catalogo en ./src/Catalogo.
-Sigue el flujo crear-proyecto-dotnet. Revisa el SDK disponible, pregunta por las
-decisiones de arquitectura que falten, genera la estructura y ejecuta build y tests.
+Nombre y ruta del proyecto: Catalogo, ./src/Catalogo
+
+Selecciona el motor de base de datos:
+1. SQL Server
+2. PostgreSQL
+3. MySQL
+4. MariaDB
+5. SQLite
+6. Otro (escribe el nombre)
+
+Versión mayor: escribe la versión deseada, por ejemplo PostgreSQL 16.
 ```
+
+La versión que escribas corresponde a la versión del motor (servidor), no a la
+versión del proveedor NuGet. Según el motor, los paquetes candidatos son:
+
+| Motor | ID de paquete candidato |
+| --- | --- |
+| SQL Server | `Microsoft.EntityFrameworkCore.SqlServer` |
+| PostgreSQL | `Npgsql.EntityFrameworkCore.PostgreSQL` |
+| MySQL | `MySql.EntityFrameworkCore` u `Pomelo.EntityFrameworkCore.MySql` |
+| MariaDB | `Pomelo.EntityFrameworkCore.MySql` |
+| SQLite | `Microsoft.EntityFrameworkCore.Sqlite` |
+
+El agente debe comprobar en NuGet y en la documentación del proveedor qué
+versión estable es compatible con el target .NET, EF Core y el motor elegidos.
+Si hay más de un proveedor, te muestra las opciones y sus diferencias. Antes
+de crear la solución, te presenta el motor, versión, EF Core, ID y versión del
+paquete NuGet y fuente de compatibilidad para que confirmes. Centraliza luego
+la versión seleccionada en `Directory.Packages.props`. Si eliges "otro", confirma
+el proveedor. Las credenciales se configuran después mediante Options y variables
+de entorno; nunca se solicitan en el prompt.
+
+```text
+Usa dotnet-ai-skills para crear el proyecto Catalogo en ./src/Catalogo con
+PostgreSQL 16. Sigue crear-proyecto-dotnet, verifica el ID y versión del
+proveedor EF Core, muéstrame el resumen de compatibilidad y espera mi confirmación
+antes de generar la solución. Después ejecuta build y tests.
+```
+
+Ejemplo especificando SQL Server:
+
+```text
+Usa dotnet-ai-skills para crear la API Facturacion en ./Facturacion con SQL Server 2022.
+No agregues credenciales; configura la conexión mediante Options y variables de entorno.
+```
+
+El agente confirma nombre, ruta, motor y versión. Si falta algún dato, lo pregunta
+en el menú antes de continuar. Antes de escribir archivos presenta para
+confirmación el ID y versión NuGet del proveedor, además de las versiones de
+EF Core, .NET y motor con las que comprobó compatibilidad.
 
 Invocación explícita según el cliente:
 
