@@ -217,16 +217,17 @@ Reglas obligatorias:
 
 Ejemplo de reemplazo: `repository` y `consultas` son dependencias inyectadas;
 el ejemplo supone que los filtros vigentes cubren el alcance requerido y que
-`ListarAsync` aplica también su propia autorización. El código y mensaje de
-error ilustran los ya definidos por el caso de uso; no añaden una clasificación
-HTTP ni una excepción a la política de mensajes públicos.
+`ListarAsync` aplica también su propia autorización. Ambos fragmentos importan
+`[NombreProyecto].Application.Common.Exceptions` y usan
+[EntityNotFoundException](application-cqrs.md#tema-entidad-no-encontrada),
+traducida por API a `404` con código `RESOURCE_NOT_FOUND`.
 
 Antes:
 
 ```csharp
 var entidad = await repository.GetByIdAsync(id, cancellationToken);
 if (entidad is null)
-    throw new DomainException("El registro no existe.", "NO_EXISTE");
+    throw new EntityNotFoundException();
 
 return await consultas.ListarAsync(entidad.Id, cancellationToken);
 ```
@@ -235,7 +236,7 @@ Después:
 
 ```csharp
 if (!await repository.ExistsAsync(id, cancellationToken))
-    throw new DomainException("El registro no existe.", "NO_EXISTE");
+    throw new EntityNotFoundException();
 
 return await consultas.ListarAsync(id, cancellationToken);
 ```

@@ -177,7 +177,7 @@ public sealed class ObtenerRecursoPropioQueryHandler(
         ObtenerRecursoPropioQuery query,
         CancellationToken cancellationToken) =>
         await queryService.GetOwnedByIdAsync(query.RecursoId, cancellationToken)
-        ?? throw new NotFoundException("Recurso no disponible.");
+        ?? throw new EntityNotFoundException();
 }
 ```
 
@@ -213,7 +213,7 @@ public sealed class EliminarRecursoPropioCommandHandler(
     {
         var recurso = await queryService.GetOwnedForUpdateAsync(
             command.RecursoId, cancellationToken)
-            ?? throw new NotFoundException("Recurso no disponible.");
+            ?? throw new EntityNotFoundException();
 
         repository.Remove(recurso);
         await unitOfWork.SaveChangesAsync(cancellationToken);

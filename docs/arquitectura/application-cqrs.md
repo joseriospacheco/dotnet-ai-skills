@@ -58,6 +58,65 @@ del proveedor. Los criterios de lectura son valores o modelos propios de
 Application; no se reutilizan contratos Request de API como filtros internos.
 
 
+<a id="tema-entidad-no-encontrada"></a>
+
+## Entidad no encontrada
+
+Cuando un caso de uso necesita una entidad individual y la consulta autorizada
+no la encuentra, el handler DEBE lanzar `EntityNotFoundException`. Vive en
+Application, en su propio archivo `Common/Exceptions/EntityNotFoundException.cs`:
+
+```csharp
+namespace [NombreProyecto].Application.Common.Exceptions;
+
+public sealed class EntityNotFoundException : Exception
+{
+    public EntityNotFoundException()
+        : base("El recurso no fue encontrado.") { }
+}
+```
+
+Reglas obligatorias:
+
+- Hereda de `Exception`, no de `DomainException`: expresa la ausencia de una
+  entidad requerida por el caso de uso, no una invariante del dominio.
+- El repositorio y los QueryServices conservan contratos nullable o booleanos;
+  el handler decide si la ausencia es un error. Domain no depende de esta clase.
+- Consultar dentro del alcance autorizado antes de decidir. Una entidad no
+  visible puede recibir el mismo `404` que una inexistente según la política
+  de [IDOR/BOLA](../seguridad/idor-autorizacion-recursos.md). No hacer consultas
+  sin filtros para distinguir ambas situaciones ni revelar existencia ajena.
+- Una lista sin elementos devuelve una colección vacía; una consulta opcional
+  puede devolver `null` si su contrato lo permite. No lanzar por esos casos.
+- Usar también tras `ExistsAsync` cuando solo se requiere verificar existencia;
+  no consultar existencia antes de cargar la misma entidad.
+- La excepción no recibe IDs, nombres de tipos, tenant, mensajes arbitrarios
+  ni datos personales. No añadir esos valores al mensaje o a la respuesta.
+- API la traduce mediante el manejador central a `404`, código
+  `RESOURCE_NOT_FOUND` y mensaje fijo aprobado; no copia `Exception.Message`.
+  No crear otra `NotFoundException` para representar la misma ausencia.
+- En proyectos existentes, revisar consumidores y pruebas al sustituir una
+  excepción previa: cambiar de `DomainException` a este tipo puede cambiar
+  el estado HTTP de `400` a `404` y su código público.
+
+Ejemplo en un handler, con repositorio previamente limitado al alcance requerido:
+
+```csharp
+var entidad = await repository.GetByIdAsync(id, cancellationToken)
+    ?? throw new EntityNotFoundException();
+```
+
+Si hacen falta permisos adicionales por propietario o acción, usar en su lugar
+el QueryService autorizado de la funcionalidad. Para existencia sin carga:
+
+```csharp
+if (!await repository.ExistsAsync(id, cancellationToken))
+    throw new EntityNotFoundException();
+```
+
+Los fragmentos requieren importar el namespace de la excepción. Ver
+[manejo de errores HTTP](errores-http.md) para la traducción centralizada.
+
 <a id="s9"></a>
 
 ## CQRS con martinothamar/Mediator

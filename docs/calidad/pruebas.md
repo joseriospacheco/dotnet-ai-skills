@@ -23,6 +23,9 @@ Define cobertura por capa y escenarios de inicialización de base de datos.
 
 ### Application
 
+- `EntityNotFoundException` cuando una entidad requerida no es visible en la
+  consulta autorizada; listados vacíos y búsquedas opcionales conservan su contrato;
+
 - campos HTML: sanitización antes de crear o modificar mediante Domain, autorización previa y ausencia de guardado ante errores; conservar campos opcionales y texto plano;
 
 - validators;
@@ -67,6 +70,10 @@ Define cobertura por capa y escenarios de inicialización de base de datos.
 <a id="tema-api"></a>
 
 ### API
+
+- `EntityNotFoundException` produce `404`, `RESOURCE_NOT_FOUND`, mensaje fijo,
+  `errors: null` y `traceId`, sin IDs, nombres de tipos ni distinción que revele
+  entidades fuera del alcance autorizado;
 
 - autenticación y autorización;
 - IDOR/BOLA: usuarios del mismo tenant y de tenants distintos, manipulación de

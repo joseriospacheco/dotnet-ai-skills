@@ -87,7 +87,7 @@ public sealed class GlobalExceptionHandler(
                 (StatusCodes.Status400BadRequest,
                  "HTML_CONTENT_INVALID", "El contenido HTML no cumple los límites permitidos.",
                  LogLevel.Warning),
-            NotFoundException =>
+            EntityNotFoundException =>
                 (StatusCodes.Status404NotFound,
                  "RESOURCE_NOT_FOUND", "El recurso no fue encontrado.",
                  LogLevel.Information),
@@ -135,6 +135,11 @@ en [sanitización de HTML](../seguridad/sanitizacion-html.md). Importarlo cuando
 se habilite ese servicio; el mensaje HTTP permanece fijo y aprobado.
 
 Mapa recomendado:
+
+`EntityNotFoundException` está definida en
+[Application](application-cqrs.md#tema-entidad-no-encontrada). Importar su
+namespace en el manejador. El `404` conserva `RESOURCE_NOT_FOUND`, mensaje fijo,
+`errors: null` y `traceId`; no incluye el tipo ni el identificador consultado.
 
 | Error | Estado HTTP |
 | --- | --- |

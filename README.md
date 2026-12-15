@@ -3,7 +3,8 @@
 Skill reutilizable para orientar a agentes de IA al implementar y revisar APIs
 empresariales .NET. Incluye una entrada principal, `dotnet-ai-skills`, y
 referencias temáticas de arquitectura, desarrollo, seguridad, operación,
-calidad e interfaz. La base para proyectos nuevos es .NET 10.
+calidad e interfaz. Se puede instalar en **Codex, Claude Code y OpenCode**; también
+se puede empaquetar para cargarla en Claude. La base para proyectos nuevos es .NET 10.
 
 ## Qué incluye
 
@@ -30,48 +31,122 @@ dotnet-ai-skills/
     └── interfaz/
 ```
 
-## Uso con un agente de IA
+## Instalación en Codex, Claude Code y OpenCode
 
-Clona o descarga el repositorio completo:
+El paquete comparte el formato `SKILL.md` con frontmatter YAML `name` y
+`description`. Mantén la carpeta con nombre **dotnet-ai-skills** y sus recursos
+juntos. `agents/openai.yaml` contiene metadata de Codex; las instrucciones
+comunes están en `SKILL.md` y `docs/`.
 
-```bash
-git clone https://github.com/joseriospacheco/dotnet-ai-skills.git
+| Agente | Carpeta personal | Carpeta dentro de un proyecto |
+| --- | --- | --- |
+| Codex | `~/.agents/skills/dotnet-ai-skills/` | `.agents/skills/dotnet-ai-skills/` |
+| Claude Code | `~/.claude/skills/dotnet-ai-skills/` | `.claude/skills/dotnet-ai-skills/` |
+| OpenCode | `~/.config/opencode/skills/dotnet-ai-skills/` | `.opencode/skills/dotnet-ai-skills/` |
+
+Rutas documentadas por [Codex](https://developers.openai.com/codex/skills/),
+[Claude Code](https://code.claude.com/docs/en/skills) y
+[OpenCode](https://opencode.ai/docs/skills/). `~` representa la carpeta del usuario.
+Si tu cliente tiene una ruta personalizada, utiliza la configurada en ese entorno.
+
+### Instalación personal con Git
+
+Ejecuta solo el comando del agente elegido. Estos comandos funcionan en Bash y
+PowerShell; `$HOME` se usa como ruta del usuario, sin modificar esa variable.
+
+Codex:
+
+```sh
+git clone https://github.com/joseriospacheco/dotnet-ai-skills.git "$HOME/.agents/skills/dotnet-ai-skills"
 ```
 
-Registra la carpeta completa como skill según el mecanismo de tu agente.
-Si el agente admite invocación por nombre, después de registrarla puedes pedir:
+Claude Code:
 
-```text
-Usa $dotnet-ai-skills para implementar el alta de un recurso en este proyecto.
-Conserva sus versiones y aplica las convenciones a los archivos afectados.
+```sh
+git clone https://github.com/joseriospacheco/dotnet-ai-skills.git "$HOME/.claude/skills/dotnet-ai-skills"
 ```
 
-También puedes indicarle directamente que lea el archivo:
+OpenCode:
 
-```text
-Lee SKILL.md de dotnet-ai-skills y las referencias necesarias para revisar
-las entidades, sus factories y los mapeos de esta funcionalidad.
-Entrega hallazgos antes de modificar código.
+```sh
+git clone https://github.com/joseriospacheco/dotnet-ai-skills.git "$HOME/.config/opencode/skills/dotnet-ai-skills"
 ```
 
-Mantén `SKILL.md` y `docs/` juntos al instalar o copiar la skill. El archivo de
-entrada carga referencias de forma progresiva: no hace falta adjuntar todas
-las guías en cada petición. La instalación no se realiza por clonar el repo;
-depende del registro de skills de la herramienta utilizada.
+OpenCode también descubre las rutas compatibles `.agents/skills` y
+`.claude/skills`. Si ya instalaste allí esta skill, normalmente no necesitas
+otra copia para OpenCode. Evita versiones divergentes con el mismo nombre;
+comprueba la ruta cargada cuando uses varios agentes.
+[Descubrimiento y prioridad de OpenCode](https://opencode.ai/docs/skills/).
 
-### Comprobar la instalación
+### Instalación por proyecto o sin Git
 
-Desde la raíz del repositorio, ejecuta:
+Para compartirla con un equipo, extrae el ZIP descrito abajo dentro de la carpeta
+de skills de la tabla, en la raíz del proyecto. Por ejemplo, para Claude Code
+debe quedar `.claude/skills/dotnet-ai-skills/SKILL.md`, junto a `docs/`. Añade los
+archivos extraídos al control de versiones del proyecto si quieres distribuirlos.
+
+También puedes copiar el paquete a una ruta personal. Conserva `SKILL.md`,
+`README.md`, `ESPECIFICACION_BASE_ARQUITECTURA_DOTNET.md`, `agents/`, `docs/`
+y `scripts/`. Evita una carpeta extra como `dotnet-ai-skills/dotnet-ai-skills`.
+
+### Activación
+
+Abre una sesión en el proyecto que quieres desarrollar y usa el mecanismo del
+cliente:
+
+| Cliente | Ejemplo de petición |
+| --- | --- |
+| Codex CLI o extensión IDE | `Usa $dotnet-ai-skills para revisar los handlers de este proyecto.` |
+| Codex en la aplicación | Selecciona la skill en el selector disponible y pide la revisión. |
+| Claude Code | `/dotnet-ai-skills revisa los handlers de este proyecto` |
+| OpenCode V2 | `@dotnet-ai-skills revisa los handlers de este proyecto` |
+
+En otros clientes o versiones, pide explícitamente que carguen la skill
+`dotnet-ai-skills` usando su mecanismo nativo. Si no aparece, revisa la ruta,
+permisos de skills y nombre de carpeta, y abre una sesión nueva. Las referencias
+se resuelven desde la carpeta instalada, no desde el proyecto que se revisa.
+
+## ZIP portable y carga en Claude
+
+Desde una copia local del repositorio, con PowerShell 7 (`pwsh`), ejecuta:
+
+```powershell
+pwsh ./scripts/package-skill.ps1
+```
+
+Genera `dist/dotnet-ai-skills.zip`, con una carpeta raíz `dotnet-ai-skills/` y
+todas sus referencias. Excluye historial Git, configuración local y salidas de
+compilación. Para regenerarlo, añade `-Force`; para cambiar su ubicación, usa
+`-OutputPath /ruta/dotnet-ai-skills.zip`. No necesitas PowerShell para usar las
+instrucciones de la skill una vez instalada.
+
+En Claude, carga ese ZIP desde la opción de subir skills/plugins. La interfaz
+actual ofrece Plugins → Add → Upload plugin; algunas versiones conservan
+Customize → Skills → Upload a skill. Requiere las capacidades de ejecución de
+código y skills habilitadas. La carga en Claude es independiente de la copia
+local de Claude Code. [Instrucciones oficiales de carga](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
+
+La carga del paquete no da acceso automático a tu repositorio local; el entorno
+debe disponer de los archivos y las herramientas necesarios para la tarea.
+
+### Verificación y actualización
+
+Desde la raíz de la skill instalada:
 
 ```powershell
 pwsh ./scripts/validate-repository.ps1
+pwsh ./scripts/test-package.ps1
 ```
 
-La comprobación valida la estructura mínima y los enlaces relativos de Markdown.
-No requiere restaurar paquetes ni conexión de red.
+La primera comprobación valida estructura y enlaces. La segunda empaqueta,
+extrae en las tres rutas de proyecto simuladas y verifica integridad y referencias;
+no abre los clientes ni modifica instalaciones personales. CI ejecuta ambas en
+Windows y Linux. La detección efectiva se comprueba invocando la skill en el cliente.
 
-Conserva `SKILL.md`, `README.md`, `agents/openai.yaml`, `docs/` y `scripts/` al
-copiar la skill a otra ubicación.
+Si instalaste con Git, actualiza desde esa carpeta con `git pull --ff-only`.
+Revisa primero `git status` si hiciste cambios locales. Para instalaciones por
+ZIP, sustituye el paquete anterior por la nueva versión conservando tus cambios
+por separado; en Claude vuelve a cargar la versión actualizada.
 
 ## Alcance
 

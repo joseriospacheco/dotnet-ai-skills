@@ -8,6 +8,10 @@ description: "Implementar o revisar APIs .NET con las convenciones de este repos
 Implementa la tarea solicitada usando las reglas técnicas de este paquete.
 `docs/` contiene las referencias mantenidas; carga solo las que correspondan al
 trabajo actual. La skill y sus referencias deben permanecer en la misma carpeta.
+Resuelve sus enlaces desde la carpeta que contiene este `SKILL.md`, aunque el
+proyecto de trabajo esté en otra ruta. Las instrucciones comunes se aplican en
+Codex, Claude Code y OpenCode con las herramientas disponibles en cada entorno;
+`agents/openai.yaml` aporta únicamente metadata específica de Codex.
 
 ## Contexto y alcance
 

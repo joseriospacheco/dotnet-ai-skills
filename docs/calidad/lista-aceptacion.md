@@ -191,6 +191,10 @@ Guías de referencia: [Persistencia y consultas](../arquitectura/persistencia-y-
 
 ### API y seguridad
 
+- [ ] La ausencia de una entidad requerida se expresa con `EntityNotFoundException`
+  desde Application y se traduce centralmente a `404` sin revelar existencia ajena;
+  listados vacíos y consultas opcionales mantienen su contrato.
+
 - [ ] Las comprobaciones que solo requieren existencia usan `AnyAsync` mediante
   `ExistsAsync` o un QueryService autorizado, sin cargar entidades ni duplicar
   consultas previas a una carga necesaria; conservan alcance, permisos y errores.
