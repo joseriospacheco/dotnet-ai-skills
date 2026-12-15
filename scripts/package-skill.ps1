@@ -17,7 +17,7 @@ if ([System.IO.Path]::GetExtension($archivePath) -ne '.zip') {
 # Lista explícita: no distribuir .git, configuración local ni salidas anteriores.
 $rootFiles = @('SKILL.md', 'README.md', 'ESPECIFICACION_BASE_ARQUITECTURA_DOTNET.md')
 $files = @($rootFiles | ForEach-Object { Get-Item -LiteralPath (Join-Path $sourceRoot $_) })
-foreach ($directory in @('docs', 'agents', 'scripts')) {
+foreach ($directory in @('commands', 'docs', 'agents', 'scripts')) {
     $files += Get-ChildItem -LiteralPath (Join-Path $sourceRoot $directory) -Recurse -File |
         Where-Object { $_.Extension -in @('.md', '.yaml', '.ps1') }
 }

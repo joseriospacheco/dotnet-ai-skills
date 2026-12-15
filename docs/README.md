@@ -8,6 +8,8 @@ en SKILL.md; este índice también permite consultar las guías directamente.
 
 ## Cómo utilizar estas guías
 
+Para instalar la skill y dar instrucciones al agente, sigue la [guía de uso](guia-de-uso.md).
+
 1. Completar [la adopción y las decisiones del proyecto](adopcion-del-proyecto.md).
 2. Leer [los fundamentos de arquitectura](arquitectura/fundamentos.md) y las guías de las áreas que se implementen.
 3. Comprobar [la lista de aceptación](calidad/lista-aceptacion.md).
@@ -19,7 +21,9 @@ Las guías de arquitectura definen responsabilidades y dependencias. Desarrollo 
 
 | Necesidad | Orden recomendado |
 | --- | --- |
-| Crear una API o funcionalidad nueva | [Adopción](adopcion-del-proyecto.md) → [fundamentos](arquitectura/fundamentos.md) → [Application/CQRS](arquitectura/application-cqrs.md) → [API HTTP](arquitectura/api-http.md) → [pruebas](calidad/pruebas.md). |
+| Usar la skill en Codex, Claude Code u OpenCode | [Guía de uso](guia-de-uso.md) → [instalación multiplataforma](../README.md#instalación-en-codex-claude-code-y-opencode). |
+| Crear una solución API nueva desde el agente | [Guía de uso](guia-de-uso.md#2-crear-un-proyecto-nuevo) → [crear-proyecto-dotnet](../commands/crear-proyecto-dotnet.md) → [adopción](adopcion-del-proyecto.md). |
+| Implementar una funcionalidad nueva | [Adopción](adopcion-del-proyecto.md) → [fundamentos](arquitectura/fundamentos.md) → [Application/CQRS](arquitectura/application-cqrs.md) → [API HTTP](arquitectura/api-http.md) → [pruebas](calidad/pruebas.md). |
 | Revisar una funcionalidad existente | [fundamentos](arquitectura/fundamentos.md) → guía de la responsabilidad afectada → [lista de aceptación](calidad/lista-aceptacion.md). |
 | Cambiar contratos HTTP u OpenAPI | [API HTTP](arquitectura/api-http.md) → [respuestas](arquitectura/respuestas-api.md) → [errores](arquitectura/errores-http.md) → [mapeo](arquitectura/contratos-y-mapeo.md). |
 | Cambiar persistencia o migraciones | [persistencia](arquitectura/persistencia-y-consultas.md) → [Unit of Work](arquitectura/unit-of-work.md) → [migraciones](operacion/migraciones-inicializacion.md) → [pruebas](calidad/pruebas.md). |

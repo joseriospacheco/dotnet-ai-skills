@@ -8,6 +8,8 @@ se puede empaquetar para cargarla en Claude. La base para proyectos nuevos es .N
 
 ## Qué incluye
 
+- [Guía de uso](docs/guia-de-uso.md): instalación, invocación y ejemplos para
+  crear proyectos, implementar funcionalidades y revisar código.
 - [SKILL.md](SKILL.md): cuándo aplicar la skill, cómo abordar una tarea y qué
   referencias cargar según el trabajo solicitado.
 - [docs/](docs/README.md): reglas y ejemplos mantenidos como una única fuente.
@@ -15,6 +17,8 @@ se puede empaquetar para cargarla en Claude. La base para proyectos nuevos es .N
   completarse al aplicar la base técnica.
 - [Lista de aceptación](docs/calidad/lista-aceptacion.md): criterios para revisar
   el resultado sin cargar todos los detalles en cada tarea.
+- [Comando crear proyecto](commands/crear-proyecto-dotnet.md): flujo invocable
+  para generar una solución API .NET nueva en el workspace.
 
 El repositorio se instala como una skill principal con referencias por tema:
 
@@ -96,10 +100,13 @@ cliente:
 
 | Cliente | Ejemplo de petición |
 | --- | --- |
-| Codex CLI o extensión IDE | `Usa $dotnet-ai-skills para revisar los handlers de este proyecto.` |
-| Codex en la aplicación | Selecciona la skill en el selector disponible y pide la revisión. |
-| Claude Code | `/dotnet-ai-skills revisa los handlers de este proyecto` |
-| OpenCode V2 | `@dotnet-ai-skills revisa los handlers de este proyecto` |
+| Codex CLI o extensión IDE | `$dotnet-ai-skills` y pide crear un proyecto en `./src/Catalogo`. |
+| Codex en la aplicación | Selecciona `dotnet-ai-skills` y pide crear un proyecto en `./src/Catalogo`. |
+| Claude Code | `/dotnet-ai-skills` y pide crear un proyecto en `./src/Catalogo`. |
+| OpenCode V2 | `@dotnet-ai-skills` y pide crear un proyecto en `./src/Catalogo`. |
+
+En cualquier cliente también puedes cargar `dotnet-ai-skills` y pedir, por
+ejemplo: `Usa la skill para revisar los handlers de este proyecto.`
 
 En otros clientes o versiones, pide explícitamente que carguen la skill
 `dotnet-ai-skills` usando su mecanismo nativo. Si no aparece, revisa la ruta,

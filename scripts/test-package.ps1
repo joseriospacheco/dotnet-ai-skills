@@ -22,7 +22,7 @@ try {
     $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
     try {
         foreach ($entry in $zip.Entries) {
-            if ($entry.FullName -notmatch '^dotnet-ai-skills/(SKILL\.md|README\.md|ESPECIFICACION_BASE_ARQUITECTURA_DOTNET\.md|(?:docs|agents|scripts)/.+)$' -or
+            if ($entry.FullName -notmatch '^dotnet-ai-skills/(SKILL\.md|README\.md|ESPECIFICACION_BASE_ARQUITECTURA_DOTNET\.md|(?:commands|docs|agents|scripts)/.+)$' -or
                 $entry.FullName -match '(^|/)\.\.?(/|$)|\\|(^|/)(\.git|dist)(/|$)') {
                 throw "Entrada inesperada: $($entry.FullName)"
             }
@@ -50,6 +50,10 @@ try {
         if ((Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'docs') -Recurse -File -Filter '*.md').Count -ne
             (Get-ChildItem -LiteralPath (Join-Path $installedRoot 'docs') -Recurse -File -Filter '*.md').Count) {
             throw 'El paquete debe incluir todas las guías.'
+        }
+        if ((Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'commands') -Recurse -File -Filter '*.md').Count -ne
+            (Get-ChildItem -LiteralPath (Join-Path $installedRoot 'commands') -Recurse -File -Filter '*.md').Count) {
+            throw 'El paquete debe incluir todos los comandos invocables.'
         }
     }
     Write-Output 'Paquete válido: tres rutas, referencias completas, hashes y protección de sobrescritura.'

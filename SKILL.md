@@ -31,6 +31,12 @@ Codex, Claude Code y OpenCode con las herramientas disponibles en cada entorno;
 
 ## Elegir referencias
 
+Para iniciar una solución nueva desde el agente, usa el flujo
+[`crear-proyecto-dotnet`](commands/crear-proyecto-dotnet.md). El comando crea
+archivos en el workspace del usuario; las operaciones adicionales como
+instalar software, conectar servicios, aprovisionar bases o publicar siguen
+requiriendo autorización propia.
+
 Selecciona por responsabilidad, no por coincidencia aislada de palabras. Usa el
 [índice](docs/README.md) para localizar detalles; no leas todas las guías para
 resolver una tarea pequeña.
